@@ -187,6 +187,8 @@ The classification dataset consists of four categories of peripheral blood smear
 | Pro       |            1,852 |
 | **Total** |        **7,487** |
 
+Dataset link -> https://www.kaggle.com/datasets/sanjaikumarv/segmented-lymphoblastic-leukemia-classification
+
 The dataset was derived from publicly available ALL image data and processed using RF-DETR-Seg-Medium. Original class labels were preserved during dataset preparation, with manual correction of class-folder inconsistencies where required.
 
 ### 4.2 External Localization Dataset
