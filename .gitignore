@@ -1,0 +1,33 @@
+# folders to ignore
+__pycache__/
+.vscode/
+dataset/
+models/
+bccd-dataset/
+GradCAM-results/
+paper-work/
+models/
+paper-work-new/
+rag_db/
+test-images/
+test-yolov26m-seg/
+permanent-outputs-RF-DETR/
+permanent-outputs-segmented-dataset-Vit-Swin/
+related-work/
+test-images/
+working-outputs/
+literature-survey/
+
+.env
+ALL-ViT Project Specification.md
+Things to remember.txt
+dynamic_augmentation_visualization.png
+evaluation_results_new.csv
+individual_augmentation_visualization.png
+inference_rfdetr.ipynb
+inference_swin.ipynb
+inference_swin_vit.ipynb
+inference_vit.ipynb
+Metrics missing copy.ipynb
+Metrics missing.ipynb
+performance-metrics-for-rf-detr.ipynb

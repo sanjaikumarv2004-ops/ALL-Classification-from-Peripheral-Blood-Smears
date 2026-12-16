@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALL-ViT Pathology Dashboard</title>
+
+<!-- Public fonts (Google Fonts). Falls back to Georgia / Segoe UI if blocked. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%235b3a9d'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f08aa0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css?v=5">
+</head>
+<body>
+<header>
+  <div class="hero">
+    <div>
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="15" fill="#5b3a9d"/>
+          <circle cx="16" cy="16" r="9" fill="none" stroke="#f08aa0" stroke-width="3"/>
+          <circle cx="16" cy="16" r="3" fill="#fff"/>
+        </svg>
+        ALL-ViT
+      </div>
+      <h1>ALL-ViT Pathology Dashboard</h1>
+      <p class="subtitle">Upload a blood smear to count and measure cells, classify it as benign or malignant, and get a synoptic report.</p>
+      <ul class="pipeline" aria-label="Analysis pipeline">
+        <li>RF-DETR segmentation</li>
+        <li>ViT classification</li>
+        <li>MedGemma RAG synoptic report</li>
+        <li>Supabase</li>
+      </ul>
+    </div>
+
+    <!-- Microscope field of view -->
+    <div class="scope" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <defs>
+          <clipPath id="field"><circle cx="200" cy="200" r="186"/></clipPath>
+          <radialGradient id="slide" cx="50%" cy="45%" r="65%">
+            <stop offset="0" stop-color="#fbf4fa"/>
+            <stop offset="1" stop-color="#e9ddf3"/>
+          </radialGradient>
+          <radialGradient id="rbc" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#f6cfd8"/>
+            <stop offset="0.38" stop-color="#f1a9ba"/>
+            <stop offset="0.85" stop-color="#df7a92"/>
+            <stop offset="1" stop-color="#c85f7b"/>
+          </radialGradient>
+          <radialGradient id="cyto" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#d9cdf2"/>
+            <stop offset="1" stop-color="#b9a5e3"/>
+          </radialGradient>
+          <radialGradient id="nuc" cx="40%" cy="40%" r="70%">
+            <stop offset="0" stop-color="#6c46b4"/>
+            <stop offset="1" stop-color="#3a2275"/>
+          </radialGradient>
+        </defs>
+
+        <!-- outer lens ring -->
+        <circle cx="200" cy="200" r="196" fill="#120a24" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+        <circle cx="200" cy="200" r="186" fill="url(#slide)"/>
+
+        <g clip-path="url(#field)">
+          <g class="drift">
+            <!-- red blood cells -->
+            <g fill="url(#rbc)">
+              <circle cx="70"  cy="90"  r="30"/>
+              <circle cx="140" cy="48"  r="27"/>
+              <circle cx="318" cy="76"  r="31"/>
+              <circle cx="360" cy="168" r="28"/>
+              <circle cx="42"  cy="190" r="29"/>
+              <circle cx="102" cy="318" r="30"/>
+              <circle cx="188" cy="352" r="27"/>
+              <circle cx="300" cy="332" r="31"/>
+              <circle cx="372" cy="270" r="26"/>
+              <circle cx="224" cy="62"  r="25"/>
+              <circle cx="258" cy="296" r="24"/>
+              <circle cx="86"  cy="236" r="24"/>
+              <circle cx="330" cy="214" r="23"/>
+            </g>
+
+            <!-- blast cell, large with big nucleus -->
+            <circle cx="170" cy="190" r="66" fill="url(#cyto)"/>
+            <circle cx="166" cy="186" r="46" fill="url(#nuc)"/>
+            <circle cx="152" cy="172" r="7" fill="#8a6bd1" opacity=".75"/>
+            <circle cx="184" cy="198" r="5" fill="#8a6bd1" opacity=".6"/>
+
+            <!-- second, smaller nucleated cell -->
+            <circle cx="268" cy="150" r="40" fill="url(#cyto)"/>
+            <circle cx="266" cy="148" r="27" fill="url(#nuc)"/>
+            <circle cx="258" cy="140" r="4.5" fill="#8a6bd1" opacity=".7"/>
+
+            <!-- platelets -->
+            <g fill="#a98cd8" opacity=".85">
+              <circle cx="232" cy="236" r="4"/>
+              <circle cx="116" cy="130" r="3.5"/>
+              <circle cx="300" cy="262" r="3"/>
+            </g>
+          </g>
+
+          <!-- detection reticle on the main cell -->
+          <g fill="none" stroke="#7fd6b4" stroke-width="2.4" stroke-linecap="round">
+            <path d="M102 152v-28h28"/>
+            <path d="M238 152v-28h-28"/>
+            <path d="M102 228v28h28"/>
+            <path d="M238 228v28h-28"/>
+          </g>
+        </g>
+
+        <!-- vignette -->
+        <circle cx="200" cy="200" r="186" fill="none" stroke="rgba(18,10,36,.35)" stroke-width="14"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="upload-card">
+    <h2>1. Submit Smear</h2>
+    <label class="field-label" for="patient-name">Patient name</label>
+    <input type="text" id="patient-name" class="text-input" placeholder="e.g. Jane Doe" autocomplete="off">
+    <div id="dropzone" class="dropzone">
+      <svg class="dz-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="24" cy="24" r="20" stroke-opacity=".25"/>
+        <path d="M24 32V17"/>
+        <path d="M18 22.5 24 16.5l6 6"/>
+        <path d="M16 33h16"/>
+      </svg>
+      <p>Drag &amp; drop a blood smear image here, or <strong>click to browse</strong></p>
+      <p class="dz-hint">JPG or PNG</p>
+      <input type="file" id="file-input" accept="image/jpeg,image/png" hidden>
+    </div>
+    <div id="file-info" class="file-info hidden"></div>
+    <div class="action-row">
+      <button id="btn-process" class="btn btn-primary" disabled>Process Smear</button>
+      <span id="process-status" class="status"></span>
+    </div>
+  </section>
+
+  <section class="card" id="history-card">
+    <h2>Patient History</h2>
+    <div class="history-picker">
+      <label class="field-label" for="patient-select">Select a patient by name</label>
+      <select id="patient-select" class="text-input">
+        <option value="">Loading&hellip;</option>
+      </select>
+      <span id="history-status" class="status"></span>
+    </div>
+    <div id="patient-details" class="patient-details"></div>
+  </section>
+
+  <section class="card hidden" id="results-card">
+    <h2>2. Analysis Results</h2>
+    <div id="meta-line" class="meta"></div>
+    <div class="image-map">
+      <figure>
+        <figcaption>Input smear</figcaption>
+        <img id="input-preview" class="overlay" alt="Input smear image">
+      </figure>
+      <div class="map-arrow">&rarr;</div>
+      <figure>
+        <figcaption>Segmented output</figcaption>
+        <img id="segmented-preview" class="overlay" alt="Segmented output overlay">
+      </figure>
+    </div>
+    <div class="two-col">
+      <div>
+        <h2>Cell Morphometrics</h2>
+        <div class="table-wrap">
+          <table id="morph-table" class="table"></table>
+        </div>
+      </div>
+      <div>
+        <h2>Classification</h2>
+        <div id="class-badge" class="badge"></div>
+        <table id="summary-table" class="table"></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card hidden" id="report-card">
+    <h2>3. Synoptic Report</h2>
+    <div id="report-body" class="report"></div>
+    <div class="action-row">
+      <button id="btn-print" class="btn btn-primary">Print / Save as PDF</button>
+      <button id="btn-reset" class="btn">New Case</button>
+    </div>
+  </section>
+</main>
+
+<footer><span id="server-status" class="status"></span></footer>
+<script src="/static/app.js?v=4"></script>
+</body>
+</html>
