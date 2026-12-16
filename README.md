@@ -1,9 +1,5 @@
 # ALL-ViT: A Segmentation-Grounded Vision Transformer and Retrieval-Augmented Reporting Pipeline for Acute Lymphoblastic Leukemia Classification
 
-\<p align="center">   \<strong>Automated ALL Classification from Peripheral Blood Smear Images\</strong> \</p>
-
-\<p align="center">   \<em>RF-DETR-Seg · Vision Transformer · Swin Transformer · Grad-CAM · Attention Rollout · RAG · MedGemma\</em> \</p>
-
 ---
 
 ## 1. Overview
